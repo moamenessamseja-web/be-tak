@@ -1,0 +1,8 @@
+# Minimal Supabase CLI project marker for Be-Tak.
+# No secrets. Link a throwaway project before db push.
+
+[project]
+id = "be-tak-local"
+
+[db]
+major_version = 15

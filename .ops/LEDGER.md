@@ -5,17 +5,17 @@ Read the READY table, paste one task to a seat, merge the PR, and the next row a
 
 | ready | in progress | waiting | blocked | done |
 |---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 4 |
+| 0 | 1 | 0 | 0 | 4 |
 
 ## READY - next task to run
 
-| Task | Title | Seat | Lane | Depends on |
-|---|---|---|---|---|
-| T-03 | تأسيس مخطط Supabase وسياسات RLS | seatB | supabase/** | T-02 |
+_No task is ready. Every remaining task waits on another one._
 
 ## IN PROGRESS - a seat is on it (resume hint = where it stopped)
 
-_Nothing in progress._
+| Task | Seat | CI | PR | Resume hint |
+|---|---|---|---|---|
+| T-03 | seatC | pending | 5 | انتظر CI أخضر ثم دمج بعد موافقة المالك. بعدها تطبيق الترحيل على مشروع تجريبي. |
 
 ## WAITING - dependencies not done
 
