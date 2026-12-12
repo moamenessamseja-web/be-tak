@@ -1,5 +1,5 @@
-import 'package:app_template/app.dart';
-import 'package:app_template/domain/language.dart';
+import 'package:be_tak/app.dart';
+import 'package:be_tak/domain/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
