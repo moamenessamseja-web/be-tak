@@ -1,0 +1,2 @@
+# سجل موت المقاعد: <timestamp> seat=<id> task=<id> reason=<daily|429|timeout|5xx>
+# الراوتر يتخطى المقعد طوال فترة التهدئة الخاصة به
