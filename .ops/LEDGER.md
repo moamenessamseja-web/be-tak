@@ -5,23 +5,21 @@ Read the READY table, paste one task to a seat, merge the PR, and the next row a
 
 | ready | in progress | waiting | blocked | done |
 |---|---|---|---|---|
-| 0 | 1 | 1 | 0 | 3 |
+| 1 | 0 | 0 | 0 | 4 |
 
 ## READY - next task to run
 
-_No task is ready. Every remaining task waits on another one._
+| Task | Title | Seat | Lane | Depends on |
+|---|---|---|---|---|
+| T-03 | تأسيس مخطط Supabase وسياسات RLS | seatB | supabase/** | T-02 |
 
 ## IN PROGRESS - a seat is on it (resume hint = where it stopped)
 
-| Task | Seat | CI | PR | Resume hint |
-|---|---|---|---|---|
-| T-02 | seatA | - | - | أُعيد إنشاء الخطة وبطاقات التنفيذ على فرع الاستعادة بعد أن أزال Initialize App بطاقات القالب. راجع PR ونتيجة CI؛ بعد الدمج يجب أن يظهر T-03 في READY. |
+_Nothing in progress._
 
 ## WAITING - dependencies not done
 
-| Task | Title | Note |
-|---|---|---|
-| T-03 | تأسيس مخطط Supabase وسياسات RLS | waiting on T-02 |
+_None._
 
 ## BLOCKED
 
@@ -32,6 +30,7 @@ _None._
 | Task | Title | PR | CI | Evidence |
 |---|---|---|---|---|
 | T-01 | شحن طبقة ops مع كل تطبيق جديد | 11 | green | PR #11 merged (905bb2a); Ops contract gate green; Build APK green (run 47287984704, APK ready 42M, analyze+tests ran); ledger published on ops-ledger branch (run 47357484393), main protected (GH006) |
+| T-02 | استعادة دفتر التنفيذ وخطة التطبيق بعد تهيئة الهوية | 3 | green | PR #3 merged (cfb9c47); Ops green (run 48999220663); Build APK green (run 48999219563); plan and T-03 card restored for Be-Tak |
 | T-04 | ترقية ops.yml إلى وسم البوابة v1.3.0 | 17 | green | Build APK 48099414416, Ops 48099414571, Script check 48099414125 on 73bd065; gateway v1.3.0 (b64ffb8, release published); drift green on gateway main; twin builds green on 57a249c (48098266873) and a90405b (48098704474) |
 | T-05 | تثبيت ops.yml على v1.3.1 ومزامنة جملة التثبيت في AGENTS.md | 18 | green | Ops 48290156482, Build APK 48290156179, Script check 48290156083 — كلها success على 59c8cec؛ وسم البوابة v1.3.1 منشور (f7deb28) قبل الـPR |
 
