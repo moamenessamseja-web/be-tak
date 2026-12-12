@@ -1,6 +1,9 @@
 name: Initialize App
 
 on:
+  push:
+    branches:
+      - "agent/be-tak-identity"
   workflow_dispatch:
     inputs:
       package_name:
