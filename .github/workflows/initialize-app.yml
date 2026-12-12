@@ -1,0 +1,66 @@
+name: Initialize App
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_name:
+        description: "Dart package name (lowercase snake_case)"
+        required: true
+        type: string
+      launcher_label:
+        description: "Human-facing app name"
+        required: true
+        type: string
+      org:
+        description: "Android applicationId prefix"
+        required: false
+        default: "com.moamen"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: initialize-app-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  initialize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refuse to initialize the default branch
+        run: |
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            echo "::error::Initialize App must run on a feature branch, never main."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+
+      - name: Apply the validated template rename
+        env:
+          PACKAGE_NAME: ${{ inputs.package_name }}
+          LAUNCHER_LABEL: ${{ inputs.launcher_label }}
+          APP_ORG: ${{ inputs.org }}
+        run: |
+          if [[ -n "$APP_ORG" ]]; then
+            bash tool/rename_app.sh "$PACKAGE_NAME" "$LAUNCHER_LABEL" --org "$APP_ORG"
+          else
+            bash tool/rename_app.sh "$PACKAGE_NAME" "$LAUNCHER_LABEL"
+          fi
+
+      - name: Commit initialized app identity
+        run: |
+          if git diff --quiet; then
+            echo "No identity changes were produced."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(init): set app identity and reset ops"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

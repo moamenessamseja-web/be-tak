@@ -1,0 +1,21 @@
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.iml
+.idea/
+local.properties
+
+# Signing material and secrets: never commit these (release signing is planned).
+*.jks
+*.keystore
+key.properties
+.env
+
+# Tooling output
+coverage/
+.vscode/
+
+# android/ is deliberately NOT ignored: it is absent by default (CI generates it).
+# If you commit it once (native path), that is a decision — see AGENTS.md.

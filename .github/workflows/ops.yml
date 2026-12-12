@@ -1,0 +1,40 @@
+# Ops layer of this repository: the contract gate on pull requests and the ledger after every merge.
+# The scripts and the reusable workflows live in the central gateway (Flutter-Android-Build);
+# this repository holds only the state (.ops/).
+# PIN: the released gateway tag v1.3.1 (the multi-seat orchestration layer).
+# The `uses:` ref and the `gateway_ref` input move together when the gateway is upgraded.
+name: Ops
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The contract: a pull request must name its task, touch only its lane, touch no frozen path
+  # and update its card. The job fails the pull request, it never blocks the APK build.
+  gate:
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: moamenessamseja-web/Flutter-Android-Build/.github/workflows/ops-gate.yml@v1.3.1
+    with:
+      gateway_ref: v1.3.1
+      ops_dir: ".ops"
+
+  # The ledger: the execution order, written by CI only, committed back to main.
+  ledger:
+    if: ${{ github.event_name != 'pull_request' }}
+    permissions:
+      contents: write
+    uses: moamenessamseja-web/Flutter-Android-Build/.github/workflows/ops-ledger.yml@v1.3.1
+    with:
+      gateway_ref: v1.3.1
+      ops_dir: ".ops"
+      commit: true

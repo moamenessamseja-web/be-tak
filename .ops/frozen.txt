@@ -1,0 +1,8 @@
+# Frozen paths: no task PR may touch these. One glob per line.
+# The spine of the template (the app shell, the entry point, the shared strings table and
+# the dependency list) is frozen: a feature is written against it, never inside it.
+# Changing one of them is a separate card that owns the path.
+lib/app.dart
+lib/main.dart
+lib/ui/strings.dart
+pubspec.yaml

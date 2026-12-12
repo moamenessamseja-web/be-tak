@@ -1,0 +1,38 @@
+# Caller workflow for an app repository. Copy this file unchanged to .github/workflows/build-apk.yml
+# (the name matters: gh_ci.sh push-run dispatches build-apk.yml). It builds the APK through the central reusable workflow.
+# The run's Summary and its "APK ready" annotation show the commit, package name, size, SHA-256 and signing fingerprint;
+# the APK itself is in the run page -> Artifacts -> android-apk.
+name: Build APK
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    uses: moamenessamseja-web/Flutter-Android-Build/.github/workflows/flutter-android-build.yml@v1.1.1
+    with:
+      flutter_version: "3.47.9"            # pinned on purpose; change only deliberately
+      build_mode: release
+      scaffold_args: "--org com.moamen"    # applicationId = <org>.<pubspec name>; set by tool/rename_app.sh; cannot change after the first install
+      pre_build_command: "bash tool/ci_android.sh"   # launcher label + optional native features (tool/android_label.txt, tool/android_features.txt)
+    # No secrets are passed: the workflow uses none. When release signing is added, pass them by name:
+    #   secrets:
+    #     ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+
+  # Enforces the .agent/ method on Pull Requests only (a fresh repository has no .agent/ state yet, so pushes to main are not checked).
+  # It is a separate job: a failing method check never blocks the APK build.
+  method:
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: moamenessamseja-web/Flutter-Android-Build/.github/workflows/method-check.yml@v1.1.1
+    with:
+      gateway_ref: v1.1.1   # the audit script is fetched from the same tag as the workflow

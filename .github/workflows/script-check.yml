@@ -1,0 +1,62 @@
+# Cheap pre-APK checks: the tool/ scripts against fixtures, and the Arabic language policy.
+# Runs on every PR in seconds; a failure here saves a full APK cycle.
+name: Script check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: script-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    name: tool self-test + language policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Self-test ci_android.sh and rename_app.sh on fixtures
+        run: bash tool/ci_android_selftest.sh
+
+      - name: Language policy (Arabic in human-facing files)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'PYLANG'
+          import os, pathlib, re, subprocess, sys
+          base = os.environ.get("BASE_SHA") or "HEAD~1"
+          files = subprocess.run(["git", "diff", "--name-only", base, "HEAD"],
+                                 capture_output=True, text=True).stdout.split()
+          prose = {"README.ar.md", "LANGUAGE_POLICY.md", ".ops/PLAN.md", ".ops/README.md"}
+          card = re.compile(r"^\.ops/tasks/[^/]+\.md$")
+          arabic = re.compile(r"[\u0600-\u06FF]")
+          letters = re.compile(r"[A-Za-z\u0600-\u06FF]")
+          bad = []
+          for f in files:
+              p = pathlib.Path(f)
+              if not p.is_file() or not (f in prose or card.match(f)):
+                  continue
+              text = p.read_text(encoding="utf-8", errors="replace")
+              if card.match(f) and text.startswith("---"):
+                  parts = text.split("---", 2)
+                  if len(parts) == 3:
+                      text = parts[2]
+              total = len(letters.findall(text))
+              ratio = len(arabic.findall(text)) / total if total else 0.0
+              if ratio < 0.15:
+                  bad.append("%s (%.0f%% Arabic)" % (f, ratio * 100))
+          for b in bad:
+              print("::error title=Language policy::" + b + " - human-facing files must be Arabic (LANGUAGE_POLICY.md)")
+          print("language policy: %d prose file(s) checked, %d violation(s)" % (
+              sum(1 for f in files if f in prose or card.match(f)), len(bad)))
+          sys.exit(1 if bad else 0)
+          PYLANG
