@@ -46,9 +46,9 @@ jobs:
 
       - name: Apply the validated template rename
         env:
-          PACKAGE_NAME: ${{ inputs.package_name }}
-          LAUNCHER_LABEL: ${{ inputs.launcher_label }}
-          APP_ORG: ${{ inputs.org }}
+          PACKAGE_NAME: ${{ inputs.package_name || 'be_tak' }}
+          LAUNCHER_LABEL: ${{ inputs.launcher_label || 'Be-Tak' }}
+          APP_ORG: ${{ inputs.org || 'com.moamen' }}
         run: |
           if [[ -n "$APP_ORG" ]]; then
             bash tool/rename_app.sh "$PACKAGE_NAME" "$LAUNCHER_LABEL" --org "$APP_ORG"
